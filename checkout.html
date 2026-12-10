@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mycelia Lab — Checkout</title>
+  <meta name="description" content="Confirm your order and shipping details">
+  <meta name="theme-color" content="#0a0510">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .checkout-wrap{max-width:980px;margin:0 auto;padding:clamp(28px,4vw,56px) 0;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+    .checkout-title{margin:10px 0 6px;font-size:clamp(30px,4vw,52px);font-weight:400;letter-spacing:-.04em}
+    .checkout-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+    .checkout-card{padding:20px;border-radius:18px;background:linear-gradient(160deg,rgba(34,19,48,.84),rgba(16,9,24,.7));border:1px solid var(--line)}
+    .checkout-card h2{font-size:16px;font-weight:600;margin:0 0 14px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+    .field input,.field textarea,.field select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:13px;outline:none}
+    .field input:focus,.field textarea:focus{border-color:rgba(201,242,90,.5);background:rgba(255,255,255,.05)}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .order-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .order-item:last-child{border-bottom:0}
+    .order-item span:last-child{color:var(--text);font-variant-numeric:tabular-nums}
+    .order-rows{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+    .order-rows .row{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted)}
+    .order-rows .row span:last-child{color:var(--text);font-variant-numeric:tabular-nums}
+    .order-total{display:flex;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-strong);font-weight:600}
+    .order-total b{color:var(--lime);font-size:20px}
+    .order-empty{color:var(--muted);font-size:13px}
+    .ship-opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin-bottom:8px}
+    .ship-opt input{width:auto;accent-color:var(--lime)}
+    .pay-note{margin-top:12px;font-size:11px;color:var(--muted);line-height:1.6}
+    .success-box{display:none;padding:28px;text-align:center;border:1px solid rgba(201,242,90,.35);border-radius:18px;background:rgba(201,242,90,.06)}
+    .success-box h2{color:var(--lime);margin:0 0 8px;font-size:24px;font-weight:500}
+    .success-box p{color:var(--muted);margin:0 0 16px;font-size:13px}
+    @media (max-width:860px){.checkout-wrap{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-spore" viewBox="0 0 48 48"><circle cx="24" cy="24" r="2.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.1" fill="none" opacity=".85"><path d="M24 22V10M24 26v12M22 24H10M26 24h12M22.6 21.4 14 13M25.4 21.4 34 13M22.6 26.6 14 35M25.4 26.6 34 35"/></g><g fill="currentColor"><circle cx="24" cy="8" r="1.7"/><circle cx="24" cy="40" r="1.7"/><circle cx="8" cy="24" r="1.7"/><circle cx="40" cy="24" r="1.7"/><circle cx="12.4" cy="12.4" r="1.3"/><circle cx="35.6" cy="12.4" r="1.3"/><circle cx="12.4" cy="35.6" r="1.3"/><circle cx="35.6" cy="35.6" r="1.3"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.6-3.4 3.4-5.4 7.2-5.4s6.6 2 7.2 5.4"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5A3 3 0 0 1 12 3.5a3 3 0 0 1 3 3V8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<aside class="sidebar">
+  <a class="logo" href="index.html" aria-label="Mycelia Lab home">
+    <svg class="logo-mark"><use href="#i-spore"/></svg>
+    <span class="logo-type">MYCELIA<small>LAB</small></span>
+  </a>
+  <nav class="side-nav" aria-label="Primary">
+    <a href="index.html#grow-kits"><i></i>Grow Kits</a>
+    <a href="index.html#learn"><i></i>Learn</a>
+    <a href="index.html#journal"><i></i>Journal</a>
+    <a href="cart.html"><i></i>Cart</a>
+    <a href="checkout.html" class="active"><i></i>Checkout</a>
+  </nav>
+  <div class="side-tools">
+    <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">VI</button>
+    <button class="icon-btn" type="button" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg></button>
+    <a class="icon-btn cart-btn" href="cart.html" aria-label="Cart">
+      <svg class="ic"><use href="#i-bag"/></svg>
+      <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+    </a>
+  </div>
+</aside>
+
+<header class="topbar">
+  <a class="logo" href="index.html" aria-label="Mycelia Lab home">
+    <svg class="logo-mark"><use href="#i-spore"/></svg>
+    <span class="logo-type">MYCELIA<small>LAB</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">VI</button>
+    <a class="icon-btn cart-btn" href="cart.html" aria-label="Cart">
+      <svg class="ic"><use href="#i-bag"/></svg><span class="cart-count" aria-live="polite" data-cart>0</span>
+    </a>
+    <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+      <svg class="ic"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <a href="index.html#grow-kits">Grow Kits</a>
+    <a href="index.html#learn">Learn</a>
+    <a href="index.html#journal">Journal</a>
+    <a href="cart.html">Cart</a>
+    <a href="checkout.html">Checkout</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div style="max-width:980px;margin:0 auto;padding-top:clamp(28px,4vw,56px)">
+    <p class="eyebrow">Checkout</p>
+    <h1 class="checkout-title">Confirm your order</h1>
+    <p class="checkout-sub">Enter shipping details to complete (demo, not connected to a payment gateway).</p>
+  </div>
+
+  <div class="checkout-wrap" id="checkoutWrap">
+    <form class="checkout-card" id="checkoutForm">
+      <h2>Shipping details</h2>
+      <div class="field-row">
+        <div class="field"><label for="name">Full name *</label><input id="name" required autocomplete="name"></div>
+        <div class="field"><label for="phone">Phone number *</label><input id="phone" required autocomplete="tel"></div>
+      </div>
+      <div class="field"><label for="email">Email *</label><input id="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="address">Address *</label><input id="address" required autocomplete="street-address"></div>
+      <div class="field">
+        <label>Shipping method</label>
+        <label class="ship-opt"><input type="radio" name="ship" value="standard" checked> Standard — $5.99 (free over $75)</label>
+        <label class="ship-opt"><input type="radio" name="ship" value="express"> Express — $12.99</label>
+      </div>
+      <div class="field"><label for="note">Note</label><textarea id="note" rows="3" placeholder="Note for your order (optional)"></textarea></div>
+      <button class="btn btn-lime" type="submit" style="width:100%;margin-top:8px">Place order <svg class="ic"><use href="#i-arrow"/></svg></button>
+      <p class="pay-note">* This is a demo. The order is stored temporarily in your browser.</p>
+    </form>
+
+    <div class="checkout-card">
+      <h2>Your order</h2>
+      <div id="orderItems"></div>
+      <div class="order-rows">
+        <div class="row"><span>Subtotal</span><span id="orderSubtotal">$0.00</span></div>
+        <div class="row"><span>Shipping</span><span id="orderShipping">$0.00</span></div>
+        <div class="row"><span>Tax (8%)</span><span id="orderTax">$0.00</span></div>
+      </div>
+      <div class="order-total"><span>Total</span><b id="orderTotal">$0.00</b></div>
+      <a class="btn btn-ghost" href="cart.html" style="width:100%;margin-top:14px">Back to cart</a>
+    </div>
+  </div>
+
+  <div style="max-width:980px;margin:0 auto;padding-bottom:40px">
+    <div class="success-box" id="successBox">
+      <h2>Order placed!</h2>
+      <p id="successMsg">Thanks. Your demo order was recorded.</p>
+      <a class="btn btn-lime" href="index.html">Back to home <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+    <p>© <span id="year">2026</span> Mycelia Lab. · <a href="index.html">Home</a></p>
+  </div>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pricing.js"></script>
+<script>
+(() => {
+  const CART_KEY = "mycelia_lab_cart";
+  const P = window.MYLP;
+  const load = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch { return {}; } };
+  const itemsEl = document.getElementById("orderItems");
+  const subtotalEl = document.getElementById("orderSubtotal");
+  const shippingEl = document.getElementById("orderShipping");
+  const taxEl = document.getElementById("orderTax");
+  const totalEl = document.getElementById("orderTotal");
+  const form = document.getElementById("checkoutForm");
+  const wrap = document.getElementById("checkoutWrap");
+  const success = document.getElementById("successBox");
+  const successMsg = document.getElementById("successMsg");
+  const shipRadios = form.querySelectorAll('input[name="ship"]');
+
+  let lastBill = { subtotal: 0, shipping: 0, tax: 0, total: 0, method: "standard" };
+
+  const shipMethod = () => (form.querySelector('input[name="ship"]:checked') || {}).value || "standard";
+
+  function render() {
+    const cart = load();
+    const entries = Object.entries(cart).filter(([, q]) => q > 0);
+    const method = shipMethod();
+    if (entries.length === 0) {
+      itemsEl.innerHTML = '<p class="order-empty">' + t("Cart is empty.") + ' <a href="index.html#grow-kits" style="color:var(--lime)">' + t("Shop now") + '</a></p>';
+      subtotalEl.textContent = shippingEl.textContent = taxEl.textContent = totalEl.textContent = "$0.00";
+      lastBill = { subtotal: 0, shipping: 0, tax: 0, total: 0, method };
+      return;
+    }
+    let subtotal = 0;
+    itemsEl.innerHTML = entries.map(([name, q]) => {
+      const price = P.PRICES[name] || 0;
+      const line = price * q;
+      subtotal += line;
+      return `<div class="order-item"><span>${t(name)} × ${q}</span><span>${P.money(line)}</span></div>`;
+    }).join("");
+    const shipping = P.shippingFee(cart, method);
+    const tax = P.tax(cart);
+    const total = subtotal + shipping + tax;
+    subtotalEl.textContent = P.money(subtotal);
+    shippingEl.textContent = shipping === 0 ? t("Free") : P.money(shipping);
+    taxEl.textContent = P.money(tax);
+    totalEl.textContent = P.money(total);
+    lastBill = { subtotal, shipping, tax, total, method };
+  }
+
+  shipRadios.forEach((r) => r.addEventListener("change", render));
+  document.addEventListener("mycelia:langchange", render);
+  render();
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cart = load();
+    const entries = Object.entries(cart).filter(([, q]) => q > 0);
+    if (entries.length === 0) { alert(t("Your cart is empty.")); return; }
+    const name = document.getElementById("name").value.trim();
+    const b = lastBill;
+    const shipLabel = b.method === "express" ? "Express" : "Standard";
+    const shipText = b.shipping === 0 ? t("Free") : P.money(b.shipping);
+    localStorage.removeItem(CART_KEY);
+    wrap.style.display = "none";
+    success.style.display = "block";
+    successMsg.textContent = window.I18N.lang === "vi"
+      ? `Cảm ơn ${name}! Đơn demo đã ghi nhận — Tạm tính ${P.money(b.subtotal)}, ship ${shipText} (${shipLabel}), thuế ${P.money(b.tax)}, tổng ${P.money(b.total)}. (Chưa kết nối thanh toán thật.)`
+      : `Thanks ${name}! Demo order recorded — subtotal ${P.money(b.subtotal)}, shipping ${shipText} (${shipLabel}), tax ${P.money(b.tax)}, total ${P.money(b.total)}. (Not connected to a real payment gateway.)`;
+    document.querySelectorAll("#cartCount,[data-cart]").forEach(el => el.textContent = "0");
+  });
+})();
+</script>
+</body>
+</html>
